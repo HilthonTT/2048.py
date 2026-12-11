@@ -75,9 +75,9 @@ def test_pygame_player_loads_every_sound(monkeypatch):
 
 def test_playlist_is_the_soundtrack_in_order():
     names = [track.name for track in playlist()]
-    assert len(names) == 6
+    assert len(names) == 5
     assert names == sorted(names)
-    assert names[0] == "01-sunrise.ogg"
+    assert names[0] == "01-playful-piano-original.ogg"
 
 
 def test_playlist_of_missing_folder_is_empty(tmp_path):

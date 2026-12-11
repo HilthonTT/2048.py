@@ -423,8 +423,23 @@ button:focus-visible {
   text-align: center;
 }
 
-.loading.failed .spinner {
+.loading.failed .spinner,
+.loading.failed progress {
   display: none;
+}
+
+.loading-progress {
+  width: 60%;
+  max-width: 240px;
+  height: 8px;
+  accent-color: #8f7a66;
+}
+
+.loading-note {
+  max-width: 80%;
+  font-size: 13px;
+  text-align: center;
+  opacity: 0.8;
 }
 
 .spinner {

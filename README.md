@@ -67,6 +67,11 @@ The page in `web/` loads [Pyodide](https://pyodide.org) and runs the
 `game2048` package in the browser. JavaScript only draws the board and reads
 input. Add `?size=5` to the URL for a bigger board.
 
+The first visit downloads Python (a few megabytes). A service worker
+(`web/sw.js`) then caches the site and Python, so later visits start in about
+a second and the game also works offline (without music, which streams).
+After a new deploy, the update is picked up on the next reload.
+
 To build and serve it locally:
 
 ```bash

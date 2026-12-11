@@ -59,9 +59,11 @@ start();
 
 async function start() {
   try {
+    showStep(0, "Downloading Python");
     const { loadPyodide } = await import(PYODIDE_URL);
     const pyodide = await loadPyodide();
 
+    showStep(1, "Downloading the game");
     const response = await fetch(ENGINE_URL, { cache: "no-cache" });
     if (!response.ok) {
       throw new Error(
@@ -69,18 +71,34 @@ async function start() {
       );
     }
 
+    showStep(2, "Starting the game");
     pyodide.unpackArchive(await response.arrayBuffer(), "zip");
 
     const bridge = pyodide.pyimport("web_bridge");
     game = bridge.WebGame(onEngineEvent, size);
     resumeOrStartGame();
     loading.remove();
+    registerServiceWorker(); // after start-up, so it doesn't compete for bandwidth
   } catch (error) {
     console.error(error);
     loading.classList.add("failed");
     loading.querySelector("span").textContent =
       `The game could not start: ${error.message}. Check your internet connection and reload the page.`;
   }
+}
+
+// The loading screen: which of the three steps is running.
+function showStep(done, text) {
+  loading.querySelector("progress").value = done;
+  loading.querySelector("span").textContent = `${text}\u2026 (${done + 1}/3)`;
+}
+
+// Caches the site and Python for fast, offline repeat visits (see sw.js).
+function registerServiceWorker() {
+  if (!("serviceWorker" in navigator)) return;
+  navigator.serviceWorker.register("sw.js").catch((error) => {
+    console.warn("Offline support is unavailable:", error);
+  });
 }
 
 function resumeOrStartGame() {

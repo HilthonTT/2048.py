@@ -2,7 +2,8 @@
 
 Copies the files in web/ to the output folder, copies the game's sounds to
 sounds/ and its soundtrack to music/ (with music/playlist.json listing the
-tracks in play order), and packs the Python engine (the game2048 package plus
+tracks in play order), fills in the service worker (sw.js) with the files
+to cache for offline play, and packs the Python engine (the game2048 package plus
 web/py/web_bridge.py) into engine.zip, which the page downloads and unpacks
 into Pyodide at start-up.
 
@@ -12,7 +13,9 @@ Usage: python tools/build_web.py [--out _site]
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
+import re
 import shutil
 import zipfile
 from pathlib import Path
@@ -49,6 +52,42 @@ def copy_music(destination: Path) -> None:
     (destination / "playlist.json").write_text(json.dumps([t.name for t in tracks]))
 
 
+def write_service_worker(out: Path) -> None:
+    """Fill in sw.js: the files to cache, a version that changes with them, and Pyodide's URL.
+
+    The music is left out: it streams with range requests, which can't be cached.
+    """
+    files = sorted(
+        path
+        for path in out.rglob("*")
+        if path.is_file()
+        and path.name not in ("sw.js", ".nojekyll")
+        and not (path.parent.name == "music" and path.suffix.lower() in MUSIC_SUFFIXES)
+    )
+    digest = hashlib.sha256()
+    for path in files:
+        digest.update(path.relative_to(out).as_posix().encode())
+        digest.update(path.read_bytes())
+    urls = ["./", *(path.relative_to(out).as_posix() for path in files)]
+
+    main_js = (out / "js" / "main.js").read_text(encoding="utf-8")
+    match = re.search(r'PYODIDE_URL = "(.+/)[^/"]+"', main_js)
+    if not match:
+        raise SystemExit("build_web: PYODIDE_URL not found in js/main.js")
+
+    sw = out / "sw.js"
+    text = sw.read_text(encoding="utf-8")
+    for old, new in (
+        ('const VERSION = "dev";', f"const VERSION = {json.dumps(digest.hexdigest()[:12])};"),
+        ("const PRECACHE = [];", f"const PRECACHE = {json.dumps(urls)};"),
+        ('const PYODIDE_BASE = "";', f"const PYODIDE_BASE = {json.dumps(match.group(1))};"),
+    ):
+        if text.count(old) != 1:
+            raise SystemExit(f"build_web: {old!r} not found in sw.js")
+        text = text.replace(old, new)
+    sw.write_text(text, encoding="utf-8")
+
+
 def build(out: Path) -> None:
     if out.exists():
         shutil.rmtree(out)
@@ -57,6 +96,7 @@ def build(out: Path) -> None:
     shutil.copytree(SOUNDS, out / "sounds")  # shared with the pygame version
     copy_music(out / "music")
     (out / ".nojekyll").touch()  # serve the files as they are
+    write_service_worker(out)  # last: it lists the files above
 
 
 def main() -> None:

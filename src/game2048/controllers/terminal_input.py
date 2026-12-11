@@ -57,6 +57,8 @@ KEY_BINDINGS: dict[str, Command] = {
     "h": Command.LEFT,
     "l": Command.RIGHT,
     "r": Command.RESTART,
+    "u": Command.UNDO,
+    "z": Command.UNDO,
     "q": Command.QUIT,
     "\x1b": Command.QUIT,
     "\x03": Command.QUIT,  # Ctrl+C arrives as a character in raw mode, not as KeyboardInterrupt

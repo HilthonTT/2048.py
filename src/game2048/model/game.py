@@ -13,6 +13,7 @@ from game2048.model.events import (
     GameState,
     GameWon,
     InvalidMove,
+    MoveUndone,
     Position,
     ScoreChanged,
     StateChanged,
@@ -54,6 +55,9 @@ def slide_line(values: Sequence[int]) -> tuple[list[int], list[tuple[int, int, b
         target += 1
     return result, moves, points
 
+_Snapshot = tuple[list[list[int]], int, bool]  # (grid, score, won)
+
+
 class Game2048(Subject[GameEvent]):
     def __init__(
         self,
@@ -61,18 +65,27 @@ class Game2048(Subject[GameEvent]):
         target: int = 2048,
         four_probability: float = 0.1,
         rng: random.Random | None = None,
+        best_score: int = 0,
+        undo_limit: int = 50,
     ) -> None:
         super().__init__()
         if size < 2:
             raise ValueError("size must be at least 2")
+        if target < 4 or target & (target - 1):
+            raise ValueError("target must be a power of two of at least 4")
+        if not 0 <= four_probability <= 1:
+            raise ValueError("four_probability must be between 0 and 1")
         self.size = size
         self.target = target
         self.four_probability = four_probability
         self._rng = rng or random.Random()
         self._grid: list[list[int]] = [[0] * size for _ in range(size)]
         self.score = 0
+        self.best_score = best_score
         self.won = False
         self.over = False
+        self.undo_limit = undo_limit
+        self._history: list[_Snapshot] = []
 
     @property
     def board(self) -> Board:
@@ -87,6 +100,8 @@ class Game2048(Subject[GameEvent]):
             won=self.won,
             over=self.over,
             target=self.target,
+            best_score=self.best_score,
+            can_undo=bool(self._history),
         )
 
     def empty_cells(self) -> list[Position]:
@@ -111,6 +126,7 @@ class Game2048(Subject[GameEvent]):
         self.score = 0
         self.won = False
         self.over = False
+        self._history.clear()
         self._spawn_tile(announce=False)
         self._spawn_tile(announce=False)
         self.notify(GameStarted(self.state))
@@ -121,6 +137,8 @@ class Game2048(Subject[GameEvent]):
             raise ValueError(f"board must be {self.size}x{self.size}")
         self._grid = [list(row) for row in board]
         self.score = score
+        self.best_score = max(self.best_score, score)
+        self._history.clear()
         self.won = any(value >= self.target for row in board for value in row)
         self.over = not self.can_move()
         self.notify(GameStarted(self.state))
@@ -154,11 +172,15 @@ class Game2048(Subject[GameEvent]):
             self.notify(InvalidMove(direction))
             return False
 
+        if self.undo_limit > 0:
+            self._history.append(([row[:] for row in self._grid], self.score, self.won))
+            del self._history[: -self.undo_limit]
         self._grid = new_grid
         self.notify(BoardMoved(direction, tuple(tile_moves), tuple(merges), points))
 
         if points:
             self.score += points
+            self.best_score = max(self.best_score, self.score)
             self.notify(ScoreChanged(self.score, points))
 
         if not self.won and any(value >= self.target for _, value in merges):
@@ -171,6 +193,17 @@ class Game2048(Subject[GameEvent]):
             self.over = True
             self.notify(GameOver(self.score))
 
+        self.notify(StateChanged(self.state))
+        return True
+
+    def undo(self) -> bool:
+        """Go back one move (also after game over). Returns False if there is nothing to undo."""
+        if not self._history:
+            return False
+        grid, self.score, self.won = self._history.pop()
+        self._grid = grid
+        self.over = not self.can_move()
+        self.notify(MoveUndone(self.state))
         self.notify(StateChanged(self.state))
         return True
 

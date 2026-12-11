@@ -29,3 +29,25 @@ def test_controller_quit_and_none():
 
 def test_ctrl_c_quits():
     assert KEY_BINDINGS["\x03"] is Command.QUIT
+
+
+def test_controller_undo():
+    game = Game2048(rng=random.Random(1))
+    controller = GameController(game)
+    controller.start()
+    start = game.board
+    for command in (Command.LEFT, Command.RIGHT, Command.UP, Command.DOWN):
+        if game.move(_direction(command)):
+            break
+    controller.handle(Command.UNDO)
+    assert game.board == start
+
+
+def _direction(command):
+    from game2048.controllers.game_controller import _DIRECTIONS
+
+    return _DIRECTIONS[command]
+
+
+def test_undo_keys_bound():
+    assert KEY_BINDINGS["u"] is Command.UNDO

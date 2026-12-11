@@ -20,6 +20,8 @@ class GameState:
     won: bool
     over: bool
     target: int
+    best_score: int = 0
+    can_undo: bool = False
 
     @property
     def size(self) -> int:
@@ -62,6 +64,10 @@ class StateChanged:
     state: GameState
 
 @dataclass(frozen=True)
+class MoveUndone:
+    state: GameState
+
+@dataclass(frozen=True)
 class GameWon:
     score: int
 
@@ -75,6 +81,7 @@ GameEvent = (
     | BoardMoved
     | ScoreChanged
     | InvalidMove
+    | MoveUndone
     | GameWon
     | GameOver
     | StateChanged

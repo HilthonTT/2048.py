@@ -11,6 +11,7 @@ class Command(Enum):
     LEFT = auto()
     RIGHT = auto()
     RESTART = auto()
+    UNDO = auto()
     QUIT = auto()
 
 _DIRECTIONS = {
@@ -35,5 +36,7 @@ class GameController:
             self.running = False
         elif command is Command.RESTART:
             self.model.new_game()
+        elif command is Command.UNDO:
+            self.model.undo()
         elif command in _DIRECTIONS:
             self.model.move(_DIRECTIONS[command])

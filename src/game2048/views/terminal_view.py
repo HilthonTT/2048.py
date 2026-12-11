@@ -64,7 +64,7 @@ class TerminalView:
     def to_text(self, state: GameState) -> str:
         w = self.cell_width
         lines = [
-            f"  2048    Score: {state.score:<8} Best tile: {state.best_tile}",
+            f"  2048    Score: {state.score:<8} Best: {state.best_score:<8} Tile: {state.best_tile}",
             "",
         ]
         border = "  +" + ("-" * w + "+") * state.size
@@ -75,12 +75,13 @@ class TerminalView:
             lines.extend([pad, text, pad, border])
         lines.append("")
         if state.over:
-            lines.append("  GAME OVER!  Press R to play again or Q to quit.")
+            undo = ", U to undo" if state.can_undo else ""
+            lines.append(f"  GAME OVER!  Press R to play again{undo} or Q to quit.")
         elif state.won:
             lines.append(f"  You reached {state.target}! Keep going for a higher score.")
         if self.message:
             lines.append(f"  {self.message}")
-        lines.append("  Arrows / WASD to move   R restart   Q quit")
+        lines.append("  Arrows / WASD to move   U undo   R restart   Q quit")
         return "\n".join(lines) + "\n"
 
     @staticmethod

@@ -26,7 +26,7 @@ class WebGame:
 
     def command(self, name: str) -> None:
         try:
-            command = Command(str(name).upper())
+            command = Command[str(name).upper()]  # look up by name: the values are auto() ints
         except KeyError:
             return
         self.controller.handle(command)

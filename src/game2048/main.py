@@ -1,37 +1,27 @@
-import os
-import sys
+"""Terminal version: wires Model, View and Controller together."""
 
-from game2048.game import print_board, new_board
-from game2048.controllers.terminal_input import get_key
+from __future__ import annotations
 
-def clear():
-    import subprocess
-    subprocess.call("cls" if os.name == "nt" else "clear", shell=True)
+from game2048.controllers.base import GameController
+from game2048.controllers.terminal_input import read_command
+from game2048.model import Game2048
+from game2048.views.terminal_view import TerminalView
 
-board = new_board()
-score = 0
 
 def main() -> None:
-   clear()
-   print_board(board, score)
-   print("Arrow keys to move, q to quit")
+    model = Game2048()
+    view = TerminalView()
+    model.attach(view)
+    controller = GameController(model)
 
-   while True:
-        k = get_key()
-        if k in ("q", "Q"):
-            break
-        elif k == "left":
-            print("TODO: move left")
-            pass
-        elif k == "right":
-            print("TODO: move right")
-            pass
-        elif k == "up":
-            print("TODO: move up")
-            pass
-        elif k == "down":
-            print("TODO: move down")
-            pass
+    controller.start()
+    try:
+        while controller.running:
+            controller.handle(read_command())
+    except KeyboardInterrupt:
+        pass
+    print("\nThanks for playing!")
+
 
 if __name__ == "__main__":
     main()

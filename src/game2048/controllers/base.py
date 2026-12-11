@@ -23,7 +23,7 @@ _DIRECTIONS = {
 class GameController:
     def __init__(self, model: Game2048) -> None:
         self.model = model
-        self.running = False
+        self.running = True
 
     def start(self) -> None:
         self.model.new_game()

@@ -1,6 +1,9 @@
 # Music credits
 
-The soundtrack, in play order:
+The soundtrack is from the 2048 (3DS) gamerip (2014), downloaded from
+KHInsider: https://downloads.khinsider.com/game-soundtracks/album/2048-3ds-gamerip-2014
+
+The tracks, in play order:
 
 1. Sunrise
 2. Winter Morning

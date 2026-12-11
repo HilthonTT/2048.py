@@ -8,7 +8,8 @@ from collections.abc import Sequence
 
 from game2048.controllers.game_controller import GameController
 from game2048.model.game import Game2048
-from game2048.storage import load_best_score, save_best_score
+from game2048.session import save_session, start_or_resume
+from game2048.storage import load_best_score
 from game2048.views.terminal_view import TerminalView
 
 
@@ -36,14 +37,14 @@ def run_terminal(size: int = 4, target: int = 2048, colour: bool = True) -> None
     model.attach(view)
     controller = GameController(model)
 
-    controller.start()
+    start_or_resume(model, controller)
     try:
         while controller.running:
             controller.handle(read_command())
     except KeyboardInterrupt:
         pass
     finally:
-        save_best_score(model.best_score)
+        save_session(model)
     print("\nThanks for playing!")
 
 

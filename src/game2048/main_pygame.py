@@ -6,7 +6,8 @@ import pygame
 
 from game2048.controllers.game_controller import Command, GameController
 from game2048.model import Game2048
-from game2048.storage import load_best_score, save_best_score
+from game2048.session import save_session, start_or_resume
+from game2048.storage import load_best_score
 from game2048.views.pygame_view import PygameView
 from game2048.views.sound_view import MusicPlayer, PygamePlayer, SoundView
 
@@ -89,7 +90,10 @@ def main(
     music_player = MusicPlayer(muted=not (sound and music))
     music_player.start()
     controller = GameController(model)
-    controller.start()
+    if save:
+        start_or_resume(model, controller)
+    else:
+        controller.start()
     mapper = InputMapper()
 
     clock = pygame.time.Clock()
@@ -114,7 +118,7 @@ def main(
                 break
     finally:
         if save:
-            save_best_score(model.best_score)
+            save_session(model)
         pygame.quit()
 
 

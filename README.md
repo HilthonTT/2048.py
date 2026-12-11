@@ -12,7 +12,8 @@ in the browser, where the same Python engine runs through Pyodide.
 - **Three front ends, one engine:** terminal, pygame window and web page all
   use the same game logic.
 - **Smooth animations:** tiles slide, merge and pop in (window and web).
-- **Undo**, a saved **best score**, and any **board size** from 2×2 to 8×8.
+- **Undo**, a saved **best score**, **resume** where you left off, and any
+  **board size** from 2×2 to 8×8.
 - **Sound effects and music**, each with its own on/off key.
 - **Swipe** on touch screens, or drag with the mouse in the window.
 
@@ -53,8 +54,10 @@ For example, `python -m game2048 --gui --size 5 --target 4096`.
 | Sound effects on/off | N (window and web)                         |
 | Quit        | Q or Esc                                            |
 
-Your best score is saved in `~/.game2048.json` (set `GAME2048_DATA` to use
-another file). The web version keeps it in the browser.
+Your best score and your unfinished game are saved in `~/.game2048.json` (set
+`GAME2048_DATA` to use another file): quit in the middle of a game and it picks
+up where you left off next time, with one saved game per board size. The web
+version keeps both in the browser.
 
 ## The web version
 
@@ -83,7 +86,8 @@ src/game2048/
 ├── views/         terminal, pygame and sound views react to those events
 ├── controllers/   turn key presses into commands for the model
 ├── serialize.py   events as JSON, for the web page
-└── storage.py     best-score file
+├── session.py     start or resume a game, save it on quit
+└── storage.py     the save file (best score + unfinished games)
 web/               the browser front end (HTML/CSS/JS + a Pyodide bridge)
 tools/             build_web.py
 ```

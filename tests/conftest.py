@@ -28,3 +28,9 @@ def make_game():
         return game
 
     return _make
+
+
+@pytest.fixture(autouse=True)
+def _private_data_file(tmp_path, monkeypatch):
+    """Never read or write the player's real ~/.game2048.json in tests."""
+    monkeypatch.setenv("GAME2048_DATA", str(tmp_path / "game2048.json"))

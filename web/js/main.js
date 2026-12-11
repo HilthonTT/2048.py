@@ -19,6 +19,12 @@ view.setBest(storage.best);
 
 const musicButton = document.querySelector(".music-button");
 const effectsButton = document.querySelector(".sound-button");
+const nowPlaying = document.querySelector(".now-playing");
+sound.onTrack = (title) => {
+  nowPlaying.querySelector(".track-title").textContent = title;
+  nowPlaying.hidden = sound.musicMuted;
+};
+document.querySelector(".next-track-button").addEventListener("click", () => sound.nextTrack());
 showSoundSettings();
 musicButton.addEventListener("click", toggleMusic);
 effectsButton.addEventListener("click", toggleEffects);
@@ -32,6 +38,7 @@ document.addEventListener("keydown", (event) => {
   const key = event.key.toLowerCase();
   if (key === "m") toggleMusic();
   else if (key === "n") toggleEffects();
+  else if (key === "t") sound.nextTrack();
 });
 bindInput(document.querySelector(".game-container"), sendCommand);
 
@@ -132,6 +139,7 @@ function toggleEffects() {
 }
 
 function showSoundSettings() {
+  if (sound.musicMuted) nowPlaying.hidden = true; // shown again when a track starts
   showToggle(musicButton, !sound.musicMuted, "Music");
   showToggle(effectsButton, !sound.effectsMuted, "Sound effects");
 }

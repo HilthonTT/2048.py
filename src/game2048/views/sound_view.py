@@ -7,6 +7,7 @@ file-name order, looping. The web version plays the same files.
 
 from __future__ import annotations
 
+from collections.abc import Callable
 from pathlib import Path
 from typing import Protocol
 
@@ -29,6 +30,14 @@ def playlist(music_dir: Path = MUSIC_DIR) -> list[Path]:
     if not music_dir.is_dir():
         return []
     return sorted(p for p in music_dir.iterdir() if p.suffix.lower() in MUSIC_SUFFIXES)
+
+
+def track_title(path: Path) -> str:
+    """A readable name from a file name: '01-playful-piano-jazz-trio.ogg' -> 'Playful Piano Jazz Trio'."""
+    words = [word for word in path.stem.replace("_", "-").split("-") if word]
+    if words and words[0].isdigit():
+        words = words[1:]  # the track number
+    return " ".join(word.capitalize() for word in words)
 
 
 class Player(Protocol):
@@ -86,14 +95,21 @@ class MusicPlayer:
     """Plays the soundtrack with pygame.mixer.music, one track after another.
 
     Call on_pygame_event with every pygame event so it can start the next track
-    when one ends. Stays silent if there is no audio device or no music.
+    when one ends. on_track, if given, gets the title of every track that starts.
+    Stays silent if there is no audio device or no music.
     """
 
-    def __init__(self, tracks: list[Path] | None = None, muted: bool = False) -> None:
+    def __init__(
+        self,
+        tracks: list[Path] | None = None,
+        muted: bool = False,
+        on_track: Callable[[str], None] | None = None,
+    ) -> None:
         import pygame
 
         self.tracks = playlist() if tracks is None else tracks
         self.muted = muted
+        self.on_track = on_track
         self.index = 0
         self.available = False
         self.started = False
@@ -134,6 +150,21 @@ class MusicPlayer:
         self.set_muted(not self.muted)
         return self.muted
 
+    @property
+    def title(self) -> str | None:
+        """The title of the current track (the next one to play while muted)."""
+        return track_title(self.tracks[self.index]) if self.available else None
+
+    def next_track(self) -> None:
+        """Skip to the next track. While muted, it is the one that plays when unmuted."""
+        if not self.available:
+            return
+        self.index = (self.index + 1) % len(self.tracks)
+        if self.muted:
+            self.started = False  # unmuting must load the new track, not resume the old one
+        else:
+            self._play_current()
+
     def _play_current(self) -> None:
         import pygame
 
@@ -143,6 +174,8 @@ class MusicPlayer:
                 pygame.mixer.music.load(str(self.tracks[self.index]))
                 pygame.mixer.music.play()
                 self.started = True
+                if self.on_track is not None:
+                    self.on_track(track_title(self.tracks[self.index]))
                 return
             except pygame.error:
                 self.index = (self.index + 1) % len(self.tracks)

@@ -39,7 +39,8 @@ BIG_TILE = (60, 58, 50)
 SLIDE_MS = 110  # tiles slide to their new place
 POP_MS = 120  # then new tiles grow in and merged tiles pulse
 MIN_WIDTH = 420
-HELP = "Arrows / WASD / drag: move   U: undo   R: restart   M: music   N: sounds   Q: quit"
+HELP = "Arrows / WASD / drag: move   U: undo   R: restart   M: music   N: sounds   T: next track   Q: quit"
+NOTICE_MS = 3000  # how long a notice (like the track name) replaces the help line
 
 
 def _ease_out(t: float) -> float:
@@ -62,6 +63,8 @@ class PygameView:
         self.animation_start = -10_000
         self.show_win = False
         self.font_cache: dict[int, pygame.font.Font] = {}
+        self.notice: str | None = None
+        self.notice_until = 0
 
     # --- events -----------------------------------------------------------------
 
@@ -111,6 +114,11 @@ class PygameView:
         y = board.y + self.gap + row * step
         return pygame.Rect(round(x), round(y), self.tile_size, self.tile_size)
 
+    def show_notice(self, text: str, ms: int = NOTICE_MS) -> None:
+        """Show text in place of the help line for a few seconds."""
+        self.notice = text
+        self.notice_until = pygame.time.get_ticks() + ms
+
     # --- drawing ----------------------------------------------------------------
 
     def draw(self) -> None:
@@ -158,7 +166,8 @@ class PygameView:
                 "You win!", "Keep going to beat your score", board, (237, 194, 46, 150), LIGHT_TEXT
             )
 
-        help_text = self._fitted(HELP, 18, self.screen.get_width() - 2 * self.gap, DARK_TEXT)
+        footer = self.notice if self.notice and pygame.time.get_ticks() < self.notice_until else HELP
+        help_text = self._fitted(footer, 18, self.screen.get_width() - 2 * self.gap, DARK_TEXT)
         help_centre = (self.screen.get_width() // 2, board.bottom + self.footer // 2)
         self.screen.blit(help_text, help_text.get_rect(center=help_centre))
 

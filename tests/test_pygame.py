@@ -93,3 +93,26 @@ def test_music_follows_sound_and_music_options(monkeypatch, sound, music, music_
     monkeypatch.setattr(sound_view.MusicPlayer, "__init__", spy)
     main_pygame.main(max_frames=1, save=False, sound=sound, music=music)
     assert created == [music_muted]
+
+
+def test_notice_replaces_the_help_line_for_a_while(screen):
+    view = PygameView(screen)
+    game = Game2048(rng=random.Random(0))
+    game.attach(view)
+    game.new_game()
+    view.show_notice("Now playing: Test", ms=10_000)
+    assert view.notice == "Now playing: Test"
+    view.draw()
+    view.notice_until = 0  # expired: back to the help line
+    view.draw()
+
+
+def test_t_key_skips_the_track(monkeypatch):
+    from game2048.views import sound_view
+
+    skipped = []
+    monkeypatch.setattr(sound_view.MusicPlayer, "next_track", lambda self: skipped.append(True))
+    pygame.init()
+    pygame.event.post(pygame.event.Event(pygame.KEYDOWN, key=pygame.K_t))
+    main_pygame.main(max_frames=1, save=False)
+    assert skipped == [True]

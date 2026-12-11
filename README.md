@@ -14,7 +14,8 @@ in the browser, where the same Python engine runs through Pyodide.
 - **Smooth animations:** tiles slide, merge and pop in (window and web).
 - **Undo**, a saved **best score**, **resume** where you left off, and any
   **board size** from 2×2 to 8×8.
-- **Sound effects and music**, each with its own on/off key.
+- **Sound effects and music**, each with its own on/off key, and a key to skip
+  to the next track.
 - **Swipe** on touch screens, or drag with the mouse in the window.
 
 ## Getting started
@@ -52,6 +53,7 @@ For example, `python -m game2048 --gui --size 5 --target 4096`.
 | Restart     | R                                                   |
 | Music on/off| M (window and web)                                  |
 | Sound effects on/off | N (window and web)                         |
+| Next track  | T (window and web)                                  |
 | Quit        | Q or Esc                                            |
 
 Your best score and your unfinished game are saved in `~/.game2048.json` (set

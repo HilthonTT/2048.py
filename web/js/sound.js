@@ -57,6 +57,14 @@ export class SoundView {
     return this.effectsMuted;
   }
 
+  nextTrack() {
+    this.music.skip();
+  }
+
+  set onTrack(callback) {
+    this.music.onTrack = callback;
+  }
+
   toggleMusic() {
     this.musicMuted = !this.musicMuted;
     writeFlag(MUSIC_MUTED_KEY, this.musicMuted);
@@ -94,8 +102,20 @@ class MusicPlayer {
     this.audio.preload = "none";
     this.audio.addEventListener("ended", () => this.next());
     this.audio.addEventListener("error", () => this.next());
+    this.audio.addEventListener("playing", () => this.onTrack?.(this.title));
     this.failures = 0;
     this.wanted = false; // should be playing (not muted)
+    this.onTrack = null; // called with the title whenever a track starts playing
+  }
+
+  get title() {
+    return this.tracks?.length ? trackTitle(this.tracks[this.index]) : null;
+  }
+
+  // The player asked for the next track (unlike next(), which also handles errors).
+  skip() {
+    this.failures = 0;
+    this.next();
   }
 
   async play() {
@@ -130,6 +150,14 @@ class MusicPlayer {
     this.audio.src = this.baseUrl + this.tracks[this.index];
     if (this.wanted) this.audio.play().catch(() => {});
   }
+}
+
+// "01-playful-piano-jazz-trio.ogg" -> "Playful Piano Jazz Trio", like
+// track_title in views/sound_view.py.
+export function trackTitle(fileName) {
+  const words = fileName.replace(/\.[^.]+$/, "").split(/[-_]+/).filter(Boolean);
+  if (words.length && /^\d+$/.test(words[0])) words.shift();
+  return words.map((word) => word[0].toUpperCase() + word.slice(1).toLowerCase()).join(" ");
 }
 
 // true, false, or null when the setting was never saved.

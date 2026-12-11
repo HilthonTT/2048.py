@@ -67,6 +67,7 @@ def to_command(event: pygame.event.Event) -> Command | None:
 
 MUSIC_KEY = pygame.K_m  # music on/off
 EFFECTS_KEY = pygame.K_n  # sound effects on/off
+NEXT_TRACK_KEY = pygame.K_t
 
 
 def main(
@@ -87,7 +88,9 @@ def main(
     model.attach(view)
     player = PygamePlayer(muted=not sound)
     model.attach(SoundView(player))
-    music_player = MusicPlayer(muted=not (sound and music))
+    music_player = MusicPlayer(
+        muted=not (sound and music), on_track=lambda title: view.show_notice(f"Now playing: {title}")
+    )
     music_player.start()
     controller = GameController(model)
     if save:
@@ -108,6 +111,11 @@ def main(
                     continue
                 if event.type == pygame.KEYDOWN and event.key == EFFECTS_KEY:
                     player.toggle_mute()
+                    continue
+                if event.type == pygame.KEYDOWN and event.key == NEXT_TRACK_KEY:
+                    music_player.next_track()
+                    if music_player.muted and music_player.title:
+                        view.show_notice(f"Next track: {music_player.title} (music is off)")
                     continue
                 controller.handle(mapper.to_command(event))
             view.draw()

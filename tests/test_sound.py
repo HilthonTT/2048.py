@@ -7,7 +7,7 @@ from pathlib import Path
 import pytest
 
 from game2048.model import Direction, Game2048
-from game2048.views.sound_view import SOUND_DIR, SOUNDS, SoundView, playlist
+from game2048.views.sound_view import SOUND_DIR, SOUNDS, SoundView, playlist, track_title
 
 ROOT = Path(__file__).resolve().parent.parent
 
@@ -132,3 +132,56 @@ def test_web_build_ships_the_sounds(tmp_path):
     assert tracks == [track.name for track in playlist()]
     for name in tracks:
         assert (out / "music" / name).is_file()
+
+
+@pytest.mark.parametrize(
+    ("file_name", "title"),
+    [
+        ("01-playful-piano-jazz-trio.ogg", "Playful Piano Jazz Trio"),
+        ("05-waterfall.mp3", "Waterfall"),
+        ("theme.ogg", "Theme"),
+        ("10_lost_shrine.ogg", "Lost Shrine"),
+    ],
+)
+def test_track_title(file_name, title):
+    assert track_title(Path(file_name)) == title
+
+
+def test_next_track_skips_and_reports_titles(monkeypatch):
+    monkeypatch.setenv("SDL_AUDIODRIVER", "dummy")
+    pygame = pytest.importorskip("pygame")
+    from game2048.views.sound_view import MusicPlayer
+
+    pygame.init()
+    try:
+        titles = []
+        music = MusicPlayer(on_track=titles.append)
+        music.start()
+        music.next_track()
+        assert music.index == 1
+        assert titles == [track_title(playlist()[0]), track_title(playlist()[1])]
+        assert music.title == titles[-1]
+        for _ in range(len(music.tracks) - 1):
+            music.next_track()
+        assert music.index == 0  # wraps around
+    finally:
+        pygame.quit()
+
+
+def test_next_track_while_muted_plays_it_when_unmuted(monkeypatch):
+    monkeypatch.setenv("SDL_AUDIODRIVER", "dummy")
+    pygame = pytest.importorskip("pygame")
+    from game2048.views.sound_view import MusicPlayer
+
+    pygame.init()
+    try:
+        titles = []
+        music = MusicPlayer(on_track=titles.append)
+        music.start()
+        music.set_muted(True)
+        music.next_track()
+        assert titles == [track_title(playlist()[0])]  # nothing new plays while muted
+        music.set_muted(False)
+        assert titles[-1] == track_title(playlist()[1])  # the skipped-to track, not a resume
+    finally:
+        pygame.quit()

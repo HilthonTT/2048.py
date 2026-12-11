@@ -5,6 +5,7 @@ from enum import Enum, auto
 from game2048.model.events import Direction
 from game2048.model.game import Game2048
 
+
 class Command(Enum):
     UP = auto()
     DOWN = auto()
@@ -14,12 +15,14 @@ class Command(Enum):
     UNDO = auto()
     QUIT = auto()
 
+
 _DIRECTIONS = {
     Command.UP: Direction.UP,
     Command.DOWN: Direction.DOWN,
     Command.LEFT: Direction.LEFT,
     Command.RIGHT: Direction.RIGHT,
 }
+
 
 class GameController:
     def __init__(self, model: Game2048) -> None:

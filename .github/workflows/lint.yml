@@ -1,0 +1,39 @@
+# Checks style (ruff), formatting (ruff format) and types (mypy).
+# Run the same checks locally with:
+#   ruff check . && ruff format --check . && mypy
+
+name: Lint
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: lint-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  lint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+
+      - name: Install
+        run: python -m pip install -e ".[dev]"
+
+      - name: Ruff
+        run: python -m ruff check .
+
+      - name: Formatting
+        run: python -m ruff format --check .
+
+      - name: Types
+        run: python -m mypy

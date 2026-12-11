@@ -5,16 +5,16 @@ import sys
 
 from game2048.controllers.game_controller import Command
 
-if os.name == "nt":                     # Windows
+if os.name == "nt":  # Windows
     import msvcrt
 
     def get_key():
         ch = msvcrt.getwch()
-        if ch in ("\x00", "\xe0"):      # arrow keys send a prefix...
-            ch = msvcrt.getwch()        # ...followed by a code
+        if ch in ("\x00", "\xe0"):  # arrow keys send a prefix...
+            ch = msvcrt.getwch()  # ...followed by a code
             return {"H": "up", "P": "down", "K": "left", "M": "right"}.get(ch)
         return ch
-else:                                   # Mac / Linux
+else:  # Mac / Linux
     import select
     import termios
     import tty
@@ -26,9 +26,9 @@ else:                                   # Mac / Linux
         fd = sys.stdin.fileno()
         old_settings = termios.tcgetattr(fd)
         try:
-            tty.setraw(fd)              # read keys right away, no Enter needed
+            tty.setraw(fd)  # read keys right away, no Enter needed
             ch = _read_byte(fd)
-            if ch == "\x1b":            # arrow keys send ESC [ A/B/C/D
+            if ch == "\x1b":  # arrow keys send ESC [ A/B/C/D
                 # A lone Esc press sends nothing after it: don't wait for more bytes.
                 if not select.select([fd], [], [], 0.05)[0]:
                     return ch
@@ -40,7 +40,8 @@ else:                                   # Mac / Linux
                 return {"A": "up", "B": "down", "C": "right", "D": "left"}.get(ch3)
             return ch
         finally:
-            termios.tcsetattr(fd, termios.TCSADRAIN, old_settings)   # always restore the terminal
+            termios.tcsetattr(fd, termios.TCSADRAIN, old_settings)  # always restore the terminal
+
 
 KEY_BINDINGS: dict[str, Command] = {
     "up": Command.UP,
@@ -63,6 +64,7 @@ KEY_BINDINGS: dict[str, Command] = {
     "\x1b": Command.QUIT,
     "\x03": Command.QUIT,  # Ctrl+C arrives as a character in raw mode, not as KeyboardInterrupt
 }
+
 
 def read_command() -> Command | None:
     key = get_key()

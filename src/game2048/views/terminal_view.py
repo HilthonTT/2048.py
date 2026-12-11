@@ -26,6 +26,7 @@ TILE_COLOURS: dict[int, tuple[int, int]] = {
 }
 BIG_TILE = (93, 231)  # anything above 2048
 
+
 def enable_ansi_on_windows() -> None:
     """Calling an empty system command turns on ANSI escape codes in the Windows console."""
     if os.name == "nt":

@@ -22,6 +22,7 @@ from game2048.model.events import (
 )
 from game2048.model.observer import Subject
 
+
 def slide_line(values: Sequence[int]) -> tuple[list[int], list[tuple[int, int, bool]], int]:
     """Slide one line of tiles towards index 0 and merge equal neighbours.
 
@@ -54,6 +55,7 @@ def slide_line(values: Sequence[int]) -> tuple[list[int], list[tuple[int, int, b
             i += 1
         target += 1
     return result, moves, points
+
 
 _Snapshot = tuple[list[list[int]], int, bool]  # (grid, score, won)
 
@@ -105,9 +107,7 @@ class Game2048(Subject[GameEvent]):
         )
 
     def empty_cells(self) -> list[Position]:
-        return [
-            (r, c) for r in range(self.size) for c in range(self.size) if self._grid[r][c] == 0
-        ]
+        return [(r, c) for r in range(self.size) for c in range(self.size) if self._grid[r][c] == 0]
 
     def can_move(self) -> bool:
         if self.empty_cells():
@@ -159,12 +159,10 @@ class Game2048(Subject[GameEvent]):
             values = [self._grid[r][c] for r, c in coords]
             new_values, line_moves, line_points = slide_line(values)
             points += line_points
-            for (r, c), value in zip(coords, new_values):
+            for (r, c), value in zip(coords, new_values, strict=True):
                 new_grid[r][c] = value
             for source, destination, merged in line_moves:
-                tile_moves.append(
-                    TileMove(coords[source], coords[destination], values[source], merged)
-                )
+                tile_moves.append(TileMove(coords[source], coords[destination], values[source], merged))
             for destination in sorted({d for _, d, m in line_moves if m}):
                 merges.append((coords[destination], new_values[destination]))
 

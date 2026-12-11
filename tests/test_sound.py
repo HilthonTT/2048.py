@@ -1,3 +1,4 @@
+import json
 import random
 import subprocess
 import sys
@@ -6,8 +7,6 @@ from pathlib import Path
 import pytest
 
 from game2048.model import Direction, Game2048
-import json
-
 from game2048.views.sound_view import SOUND_DIR, SOUNDS, SoundView, playlist
 
 ROOT = Path(__file__).resolve().parent.parent

@@ -11,7 +11,7 @@ requires-python = ">=3.10"
 
 [project.optional-dependencies]
 gui = ["pygame-ce>=2.4"]
-dev = ["pytest", "pygame-ce>=2.4"]
+dev = ["pytest", "pygame-ce>=2.4", "ruff", "mypy"]
 
 [project.scripts]
 game2048 = "game2048.main:main"
@@ -26,3 +26,18 @@ game2048 = ["assets/sounds/*.ogg", "assets/sounds/*.md", "assets/music/*.ogg", "
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 pythonpath = ["src"]
+
+[tool.ruff]
+line-length = 110
+target-version = "py310"
+extend-exclude = ["_site"]
+
+[tool.ruff.lint]
+# pycodestyle, pyflakes, import order, pyupgrade, bugbear, simplify
+select = ["E", "F", "W", "I", "UP", "B", "SIM"]
+
+[tool.mypy]
+python_version = "3.10"
+files = ["src"]
+warn_unused_ignores = true
+warn_redundant_casts = true

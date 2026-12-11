@@ -4,9 +4,10 @@ import json
 from collections.abc import Callable
 
 from game2048.controllers.game_controller import Command, GameController
-from game2048.model.events import GameEvent
 from game2048.model import Game2048
+from game2048.model.events import GameEvent
 from game2048.serialize import to_json
+
 
 class JsonView:
     def __init__(self, send: Callable[[str], object]) -> None:
@@ -14,6 +15,7 @@ class JsonView:
 
     def on_event(self, event: GameEvent) -> None:
         self._send(to_json(event))
+
 
 class WebGame:
     def __init__(self, send: Callable[[str], object], size: int = 4, target: int = 2048) -> None:

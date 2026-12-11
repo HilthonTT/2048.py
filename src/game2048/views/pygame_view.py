@@ -132,9 +132,9 @@ class PygameView:
             # Draw tiles that stay put first so moving tiles slide over them.
             for move in sorted(self.moves, key=lambda m: m.source != m.destination):
                 (r1, c1), (r2, c2) = move.source, move.destination
-                r = r1 + (r2 - r1) * progress
-                c = c1 + (c2 - c1) * progress
-                self._draw_tile(move.value, self._cell_rect(board, r, c))
+                row_pos = r1 + (r2 - r1) * progress
+                col_pos = c1 + (c2 - c1) * progress
+                self._draw_tile(move.value, self._cell_rect(board, row_pos, col_pos))
         else:
             pop = (elapsed - SLIDE_MS) / POP_MS if self.moves else 1.0
             for r, row in enumerate(state.board):
@@ -159,9 +159,8 @@ class PygameView:
             )
 
         help_text = self._fitted(HELP, 18, self.screen.get_width() - 2 * self.gap, DARK_TEXT)
-        self.screen.blit(
-            help_text, help_text.get_rect(center=(self.screen.get_width() // 2, board.bottom + self.footer // 2))
-        )
+        help_centre = (self.screen.get_width() // 2, board.bottom + self.footer // 2)
+        self.screen.blit(help_text, help_text.get_rect(center=help_centre))
 
     def _draw_header(self, state: GameState) -> None:
         title = self._font(64).render(str(state.target), True, DARK_TEXT)

@@ -64,7 +64,7 @@ def main() -> None:
     parser.add_argument("--out", type=Path, default=ROOT / "_site", help="output folder (default: _site)")
     args = parser.parse_args()
     out = args.out.resolve()
-    if out == ROOT or out in ROOT.parents or out == WEB:
+    if out in (ROOT, WEB) or out in ROOT.parents:
         parser.error(f"refusing to overwrite {out}")
     build(out)
     print(f"Built the site in {out}")

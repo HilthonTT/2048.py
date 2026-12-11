@@ -5,8 +5,10 @@ from typing import Generic, Protocol, TypeVar
 E = TypeVar("E", contravariant=True)
 T = TypeVar("T")
 
+
 class Observer(Protocol[E]):
     def on_event(self, event: E) -> None: ...
+
 
 class Subject(Generic[T]):
     def __init__(self) -> None:

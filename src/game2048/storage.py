@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import contextlib
 import json
 import os
 from pathlib import Path
@@ -27,7 +28,6 @@ def save_best_score(score: int, path: Path | None = None) -> None:
     path = path or default_path()
     if score <= load_best_score(path):
         return
-    try:
+    # Not being able to save the best score must never crash the game.
+    with contextlib.suppress(OSError):
         path.write_text(json.dumps({"best_score": score}), encoding="utf-8")
-    except OSError:
-        pass  # not being able to save the best score must never crash the game

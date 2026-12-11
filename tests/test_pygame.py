@@ -4,6 +4,7 @@ import random
 import pytest
 
 os.environ.setdefault("SDL_VIDEODRIVER", "dummy")
+os.environ.setdefault("SDL_AUDIODRIVER", "dummy")  # no sound while testing
 pygame = pytest.importorskip("pygame")
 
 from game2048 import main_pygame  # noqa: E402

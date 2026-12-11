@@ -18,6 +18,7 @@ def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
     parser.add_argument("--size", type=int, default=4, help="board size (default: 4)")
     parser.add_argument("--target", type=int, default=2048, help="tile needed to win (default: 2048)")
     parser.add_argument("--no-colour", action="store_true", help="plain text in the terminal")
+    parser.add_argument("--mute", action="store_true", help="start the window version without sound")
     args = parser.parse_args(argv)
     if not 2 <= args.size <= 8:
         parser.error("--size must be between 2 and 8")
@@ -52,7 +53,7 @@ def main(argv: Sequence[str] | None = None) -> None:
             from game2048 import main_pygame
         except ImportError:
             sys.exit('The window version needs pygame: pip install -e ".[gui]"')
-        main_pygame.main(size=args.size, target=args.target)
+        main_pygame.main(size=args.size, target=args.target, sound=not args.mute)
     else:
         run_terminal(args.size, args.target, colour=not args.no_colour)
 

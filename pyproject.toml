@@ -20,6 +20,9 @@ game2048-gui = "game2048.main:main_gui"
 [tool.setuptools.packages.find]
 where = ["src"]
 
+[tool.setuptools.package-data]
+game2048 = ["assets/sounds/*.ogg", "assets/sounds/*.md", "assets/music/*.ogg", "assets/music/*.mp3", "assets/music/*.md"]
+
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 pythonpath = ["src"]

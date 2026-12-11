@@ -1,5 +1,6 @@
 import { HtmlView } from "./html-view.js";
 import { bindInput } from "./input.js";
+import { SoundView } from "./sound.js";
 import { GameStorage } from "./storage.js";
 
 const PYODIDE_URL = "https://cdn.jsdelivr.net/npm/pyodide@314.0.8/pyodide.mjs";
@@ -8,12 +9,27 @@ const ENGINE_URL = "engine.zip";
 const size = boardSizeFromUrl();
 const storage = new GameStorage(size);
 const view = new HtmlView(document, size);
+const sound = new SoundView();
 const loading = document.querySelector(".loading");
 
 let game = null; // the Python WebGame object, once loaded
 let waitingForKeepGoing = false; // the "You win!" message is showing
 
 view.setBest(storage.best);
+
+const soundButton = document.querySelector(".sound-button");
+showSoundSetting();
+soundButton.addEventListener("click", toggleSound);
+
+// Audio may only start after the player interacts with the page.
+for (const type of ["keydown", "pointerdown"]) {
+  document.addEventListener(type, () => sound.unlock(), { capture: true });
+}
+document.addEventListener("keydown", (event) => {
+  if (event.key.toLowerCase() === "m" && !event.altKey && !event.ctrlKey && !event.metaKey) {
+    toggleSound();
+  }
+});
 bindInput(document.querySelector(".game-container"), sendCommand);
 
 document
@@ -90,6 +106,7 @@ function sendCommand(command) {
 function onEngineEvent(json) {
   const event = JSON.parse(json);
   view.onEvent(event);
+  sound.onEvent(event);
 
   if (event.type === "GameWon") {
     waitingForKeepGoing = true;
@@ -99,6 +116,16 @@ function onEngineEvent(json) {
     if (over) storage.clearGame();
     else storage.saveGame({ board, score });
   }
+}
+
+function toggleSound() {
+  sound.toggleMute();
+  showSoundSetting();
+}
+
+function showSoundSetting() {
+  soundButton.textContent = sound.muted ? "Sound: off" : "Sound: on";
+  soundButton.setAttribute("aria-pressed", String(!sound.muted));
 }
 
 function boardSizeFromUrl() {

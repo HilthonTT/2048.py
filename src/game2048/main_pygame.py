@@ -8,6 +8,7 @@ from game2048.controllers.game_controller import Command, GameController
 from game2048.model import Game2048
 from game2048.storage import load_best_score, save_best_score
 from game2048.views.pygame_view import PygameView
+from game2048.views.sound_view import MusicPlayer, PygamePlayer, SoundView
 
 KEY_BINDINGS = {
     pygame.K_UP: Command.UP,
@@ -63,7 +64,16 @@ def to_command(event: pygame.event.Event) -> Command | None:
     return None
 
 
-def main(size: int = 4, target: int = 2048, max_frames: int | None = None, save: bool = True) -> None:
+MUTE_KEY = pygame.K_m
+
+
+def main(
+    size: int = 4,
+    target: int = 2048,
+    max_frames: int | None = None,
+    save: bool = True,
+    sound: bool = True,
+) -> None:
     pygame.init()
     pygame.display.set_caption(str(target))
 
@@ -72,6 +82,10 @@ def main(size: int = 4, target: int = 2048, max_frames: int | None = None, save:
     view = PygameView(pygame.Surface((1, 1)), tile_size=tile_size)
     view.screen = pygame.display.set_mode(view.window_size(size))
     model.attach(view)
+    player = PygamePlayer(muted=not sound)
+    model.attach(SoundView(player))
+    music = MusicPlayer(muted=not sound)
+    music.start()
     controller = GameController(model)
     controller.start()
     mapper = InputMapper()
@@ -81,6 +95,11 @@ def main(size: int = 4, target: int = 2048, max_frames: int | None = None, save:
     try:
         while controller.running:
             for event in pygame.event.get():
+                music.on_pygame_event(event)
+                if event.type == pygame.KEYDOWN and event.key == MUTE_KEY:
+                    # sound is a view setting, not a game command
+                    music.set_muted(player.toggle_mute())
+                    continue
                 controller.handle(mapper.to_command(event))
             view.draw()
             pygame.display.flip()

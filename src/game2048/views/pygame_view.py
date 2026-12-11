@@ -39,7 +39,7 @@ BIG_TILE = (60, 58, 50)
 SLIDE_MS = 110  # tiles slide to their new place
 POP_MS = 120  # then new tiles grow in and merged tiles pulse
 MIN_WIDTH = 420
-HELP = "Arrows / WASD / drag: move   U: undo   R: restart   Q: quit"
+HELP = "Arrows / WASD / drag: move   U: undo   R: restart   M: sound   Q: quit"
 
 
 def _ease_out(t: float) -> float:

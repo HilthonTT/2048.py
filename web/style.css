@@ -119,6 +119,12 @@ h1.title {
   margin: 10px 0 25px;
 }
 
+.above-game .buttons {
+  display: flex;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
 .game-intro {
   margin: 0;
   line-height: 42px;
@@ -458,7 +464,8 @@ button:focus-visible {
     width: 55%;
     line-height: 1.65;
   }
-  .restart-button {
+  .restart-button,
+  .sound-button {
     padding: 0 10px;
     font-size: 15px;
   }

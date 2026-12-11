@@ -3,6 +3,8 @@ from __future__ import annotations
 import os
 import sys
 
+from game2048.controllers.base import Command
+
 if os.name == "nt":                     # Windows
     import msvcrt
 
@@ -31,3 +33,28 @@ else:                                   # Mac / Linux
             return ch
         finally:
             termios.tcsetattr(fd, termios.TCSADRAIN, old_settings)   # always restore the terminal
+
+KEY_BINDINGS: dict[str, Command] = {
+    "up": Command.UP,
+    "down": Command.DOWN,
+    "left": Command.LEFT,
+    "right": Command.RIGHT,
+    # WASD and vim keys as alternatives
+    "w": Command.UP,
+    "s": Command.DOWN,
+    "a": Command.LEFT,
+    "d": Command.RIGHT,
+    "k": Command.UP,
+    "j": Command.DOWN,
+    "h": Command.LEFT,
+    "l": Command.RIGHT,
+    "r": Command.RESTART,
+    "q": Command.QUIT,
+    "\x1b": Command.QUIT,
+}
+
+def read_command() -> Command | None:
+    key = get_key()
+    if key is None:
+        return None
+    return KEY_BINDINGS.get(key.lower() if len(key) == 1 else key)

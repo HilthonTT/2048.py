@@ -61,3 +61,35 @@ def test_view_draws_every_state(screen):
 @pytest.mark.parametrize("size", [2, 4, 8])
 def test_main_runs_a_few_frames(size):
     main_pygame.main(size=size, max_frames=3, save=False)
+
+
+def test_music_and_effects_keys_toggle_separately(monkeypatch):
+    """M toggles only the music, N only the sound effects."""
+    from game2048.views import sound_view
+
+    toggled = []
+    monkeypatch.setattr(sound_view.MusicPlayer, "toggle_mute", lambda self: toggled.append("music"))
+    monkeypatch.setattr(sound_view.PygamePlayer, "toggle_mute", lambda self: toggled.append("effects"))
+    pygame.init()
+    for key in (pygame.K_m, pygame.K_n, pygame.K_m):
+        pygame.event.post(pygame.event.Event(pygame.KEYDOWN, key=key))
+    main_pygame.main(max_frames=1, save=False)
+    assert toggled == ["music", "effects", "music"]
+
+
+@pytest.mark.parametrize(
+    ("sound", "music", "music_muted"), [(True, True, False), (True, False, True), (False, True, True)]
+)
+def test_music_follows_sound_and_music_options(monkeypatch, sound, music, music_muted):
+    from game2048.views import sound_view
+
+    created = []
+    original = sound_view.MusicPlayer.__init__
+
+    def spy(self, *args, **kwargs):
+        original(self, *args, **kwargs)
+        created.append(self.muted)
+
+    monkeypatch.setattr(sound_view.MusicPlayer, "__init__", spy)
+    main_pygame.main(max_frames=1, save=False, sound=sound, music=music)
+    assert created == [music_muted]

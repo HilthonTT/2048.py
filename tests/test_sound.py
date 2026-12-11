@@ -100,6 +100,8 @@ def test_music_player_plays_next_track_and_mutes(monkeypatch):
         music.on_pygame_event(pygame.event.Event(music.end_event))
         assert music.index == 1  # muted: no skipping ahead
         music.set_muted(False)
+        assert music.toggle_mute() is True
+        assert music.toggle_mute() is False
     finally:
         pygame.quit()
 

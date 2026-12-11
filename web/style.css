@@ -114,8 +114,10 @@ h1.title {
 
 .above-game {
   display: flex;
+  flex-wrap: wrap;
   justify-content: space-between;
   align-items: center;
+  gap: 10px;
   margin: 10px 0 25px;
 }
 
@@ -145,6 +147,11 @@ button {
 }
 button:hover {
   background: #9f8b77;
+}
+/* Music / Sounds buttons: struck through while that sound is off. */
+button.off {
+  background: #bbada0;
+  text-decoration: line-through;
 }
 button:focus-visible {
   outline: 3px solid #f59563;
@@ -461,10 +468,10 @@ button:focus-visible {
     margin-top: 15px;
   }
   .game-intro {
-    width: 55%;
     line-height: 1.65;
   }
   .restart-button,
+  .music-button,
   .sound-button {
     padding: 0 10px;
     font-size: 15px;

@@ -5,7 +5,10 @@ const SOUNDS = {
   move: 0.35, // plays on every move, so it is kept quiet
 };
 
-const MUTED_KEY = "game2048:muted";
+// Saved settings. "game2048:muted" is the old single switch: it still mutes both.
+const OLD_MUTED_KEY = "game2048:muted";
+const EFFECTS_MUTED_KEY = "game2048:effects-muted";
+const MUSIC_MUTED_KEY = "game2048:music-muted";
 const MUSIC_VOLUME = 0.4; // same as MUSIC_VOLUME in views/sound_view.py
 
 export class SoundView {
@@ -13,7 +16,9 @@ export class SoundView {
     this.baseUrl = baseUrl;
     this.context = null;
     this.buffers = {};
-    this.muted = readMuted();
+    const oldMuted = readFlag(OLD_MUTED_KEY);
+    this.effectsMuted = readFlag(EFFECTS_MUTED_KEY) ?? oldMuted ?? false;
+    this.musicMuted = readFlag(MUSIC_MUTED_KEY) ?? oldMuted ?? false;
     this.music = new MusicPlayer(musicUrl);
   }
 
@@ -27,7 +32,7 @@ export class SoundView {
       this.load();
     }
     if (this.context.state === "suspended") this.context.resume();
-    if (!this.muted) this.music.play();
+    if (!this.musicMuted) this.music.play();
   }
 
   async load() {
@@ -46,16 +51,18 @@ export class SoundView {
     );
   }
 
-  toggleMute() {
-    this.muted = !this.muted;
-    try {
-      localStorage.setItem(MUTED_KEY, this.muted ? "1" : "0");
-    } catch {
-      /* storage unavailable */
-    }
-    if (this.muted) this.music.pause();
+  toggleEffects() {
+    this.effectsMuted = !this.effectsMuted;
+    writeFlag(EFFECTS_MUTED_KEY, this.effectsMuted);
+    return this.effectsMuted;
+  }
+
+  toggleMusic() {
+    this.musicMuted = !this.musicMuted;
+    writeFlag(MUSIC_MUTED_KEY, this.musicMuted);
+    if (this.musicMuted) this.music.pause();
     else this.music.play();
-    return this.muted;
+    return this.musicMuted;
   }
 
   onEvent(event) {
@@ -64,7 +71,7 @@ export class SoundView {
 
   play(name) {
     const buffer = this.buffers[name];
-    if (this.muted || !buffer || this.context?.state !== "running") return;
+    if (this.effectsMuted || !buffer || this.context?.state !== "running") return;
     const source = this.context.createBufferSource();
     source.buffer = buffer;
     const gain = this.context.createGain();
@@ -125,10 +132,20 @@ class MusicPlayer {
   }
 }
 
-function readMuted() {
+// true, false, or null when the setting was never saved.
+function readFlag(key) {
   try {
-    return localStorage.getItem(MUTED_KEY) === "1";
+    const value = localStorage.getItem(key);
+    return value === null ? null : value === "1";
   } catch {
-    return false;
+    return null;
+  }
+}
+
+function writeFlag(key, on) {
+  try {
+    localStorage.setItem(key, on ? "1" : "0");
+  } catch {
+    /* storage unavailable */
   }
 }

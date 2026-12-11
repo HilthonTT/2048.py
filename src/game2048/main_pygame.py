@@ -64,7 +64,8 @@ def to_command(event: pygame.event.Event) -> Command | None:
     return None
 
 
-MUTE_KEY = pygame.K_m
+MUSIC_KEY = pygame.K_m  # music on/off
+EFFECTS_KEY = pygame.K_n  # sound effects on/off
 
 
 def main(
@@ -73,6 +74,7 @@ def main(
     max_frames: int | None = None,
     save: bool = True,
     sound: bool = True,
+    music: bool = True,
 ) -> None:
     pygame.init()
     pygame.display.set_caption(str(target))
@@ -84,8 +86,8 @@ def main(
     model.attach(view)
     player = PygamePlayer(muted=not sound)
     model.attach(SoundView(player))
-    music = MusicPlayer(muted=not sound)
-    music.start()
+    music_player = MusicPlayer(muted=not (sound and music))
+    music_player.start()
     controller = GameController(model)
     controller.start()
     mapper = InputMapper()
@@ -95,10 +97,13 @@ def main(
     try:
         while controller.running:
             for event in pygame.event.get():
-                music.on_pygame_event(event)
-                if event.type == pygame.KEYDOWN and event.key == MUTE_KEY:
-                    # sound is a view setting, not a game command
-                    music.set_muted(player.toggle_mute())
+                music_player.on_pygame_event(event)
+                # Sound settings belong to the views, not the game: no command.
+                if event.type == pygame.KEYDOWN and event.key == MUSIC_KEY:
+                    music_player.toggle_mute()
+                    continue
+                if event.type == pygame.KEYDOWN and event.key == EFFECTS_KEY:
+                    player.toggle_mute()
                     continue
                 controller.handle(mapper.to_command(event))
             view.draw()

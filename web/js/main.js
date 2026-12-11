@@ -17,18 +17,21 @@ let waitingForKeepGoing = false; // the "You win!" message is showing
 
 view.setBest(storage.best);
 
-const soundButton = document.querySelector(".sound-button");
-showSoundSetting();
-soundButton.addEventListener("click", toggleSound);
+const musicButton = document.querySelector(".music-button");
+const effectsButton = document.querySelector(".sound-button");
+showSoundSettings();
+musicButton.addEventListener("click", toggleMusic);
+effectsButton.addEventListener("click", toggleEffects);
 
 // Audio may only start after the player interacts with the page.
 for (const type of ["keydown", "pointerdown"]) {
   document.addEventListener(type, () => sound.unlock(), { capture: true });
 }
 document.addEventListener("keydown", (event) => {
-  if (event.key.toLowerCase() === "m" && !event.altKey && !event.ctrlKey && !event.metaKey) {
-    toggleSound();
-  }
+  if (event.altKey || event.ctrlKey || event.metaKey) return;
+  const key = event.key.toLowerCase();
+  if (key === "m") toggleMusic();
+  else if (key === "n") toggleEffects();
 });
 bindInput(document.querySelector(".game-container"), sendCommand);
 
@@ -118,14 +121,26 @@ function onEngineEvent(json) {
   }
 }
 
-function toggleSound() {
-  sound.toggleMute();
-  showSoundSetting();
+function toggleMusic() {
+  sound.toggleMusic();
+  showSoundSettings();
 }
 
-function showSoundSetting() {
-  soundButton.textContent = sound.muted ? "Sound: off" : "Sound: on";
-  soundButton.setAttribute("aria-pressed", String(!sound.muted));
+function toggleEffects() {
+  sound.toggleEffects();
+  showSoundSettings();
+}
+
+function showSoundSettings() {
+  showToggle(musicButton, !sound.musicMuted, "Music");
+  showToggle(effectsButton, !sound.effectsMuted, "Sound effects");
+}
+
+// aria-pressed tells screen readers the state; the "off" class strikes the label through.
+function showToggle(button, on, what) {
+  button.setAttribute("aria-pressed", String(on));
+  button.classList.toggle("off", !on);
+  button.title = `${what} ${on ? "on" : "off"} (${button === musicButton ? "M" : "N"})`;
 }
 
 function boardSizeFromUrl() {

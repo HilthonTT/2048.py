@@ -13,7 +13,7 @@ in the browser, where the same Python engine runs through Pyodide.
   use the same game logic.
 - **Smooth animations:** tiles slide, merge and pop in (window and web).
 - **Undo**, a saved **best score**, and any **board size** from 2×2 to 8×8.
-- **Sound effects and music**, with a single key to mute.
+- **Sound effects and music**, each with its own on/off key.
 - **Swipe** on touch screens, or drag with the mouse in the window.
 
 ## Getting started
@@ -37,7 +37,8 @@ python -m game2048 --gui         # pygame window (or: game2048-gui)
 | `--target N`  | Tile needed to win                        | 2048    |
 | `--gui`       | Open the pygame window                    |         |
 | `--no-colour` | Plain text in the terminal                |         |
-| `--mute`      | Start the window version without sound    |         |
+| `--mute`      | Start the window version without any sound |        |
+| `--no-music`  | Start the window version without music    |         |
 
 For example, `python -m game2048 --gui --size 5 --target 4096`.
 
@@ -48,7 +49,8 @@ For example, `python -m game2048 --gui --size 5 --target 4096`.
 | Move        | Arrows, WASD, HJKL (terminal), drag or swipe        |
 | Undo        | U or Z (Backspace in the window)                    |
 | Restart     | R                                                   |
-| Sound on/off| M (window and web)                                  |
+| Music on/off| M (window and web)                                  |
+| Sound effects on/off | N (window and web)                         |
 | Quit        | Q or Esc                                            |
 
 Your best score is saved in `~/.game2048.json` (set `GAME2048_DATA` to use

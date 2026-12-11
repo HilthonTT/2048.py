@@ -130,6 +130,10 @@ class MusicPlayer:
         else:
             self._play_current()  # it was muted from the start: nothing loaded yet
 
+    def toggle_mute(self) -> bool:
+        self.set_muted(not self.muted)
+        return self.muted
+
     def _play_current(self) -> None:
         import pygame
 

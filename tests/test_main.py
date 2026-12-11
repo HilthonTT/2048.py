@@ -12,3 +12,10 @@ def test_defaults():
 def test_bad_options_rejected(argv):
     with pytest.raises(SystemExit):
         parse_args(argv)
+
+
+def test_sound_options():
+    args = parse_args([])
+    assert (args.mute, args.no_music) == (False, False)
+    args = parse_args(["--gui", "--no-music"])
+    assert (args.mute, args.no_music) == (False, True)

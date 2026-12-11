@@ -40,12 +40,19 @@ class TerminalView:
         self.colour = colour
         self.cell_width = cell_width
         self.message = ""
+        self._last_state: GameState | None = None
         enable_ansi_on_windows()
 
     def on_event(self, event: GameEvent) -> None:
         if isinstance(event, InvalidMove):
+            # An invalid move sends no StateChanged, so redraw the last board now
+            # to show the message right away instead of after the next move.
             self.message = f"Can't move {event.direction.value}."
+            if self._last_state is not None:
+                self.render(self._last_state)
+            self.message = ""
         elif isinstance(event, StateChanged):
+            self._last_state = event.state
             self.render(event.state)
             self.message = ""
 

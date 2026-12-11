@@ -15,19 +15,26 @@ if os.name == "nt":                     # Windows
             return {"H": "up", "P": "down", "K": "left", "M": "right"}.get(ch)
         return ch
 else:                                   # Mac / Linux
+    import select
     import termios
     import tty
+
+    def _read_byte(fd: int) -> str:
+        return os.read(fd, 1).decode("latin-1")
 
     def get_key():
         fd = sys.stdin.fileno()
         old_settings = termios.tcgetattr(fd)
         try:
             tty.setraw(fd)              # read keys right away, no Enter needed
-            ch = sys.stdin.read(1)
+            ch = _read_byte(fd)
             if ch == "\x1b":            # arrow keys send ESC [ A/B/C/D
-                ch2 = sys.stdin.read(1)
-                ch3 = sys.stdin.read(1)
-                if ch2 == "[":
+                # A lone Esc press sends nothing after it: don't wait for more bytes.
+                if not select.select([fd], [], [], 0.05)[0]:
+                    return ch
+                ch2 = _read_byte(fd)
+                ch3 = _read_byte(fd)
+                if ch2 in ("[", "O"):
                     return {"A": "up", "B": "down", "C": "right", "D": "left"}.get(ch3)
                 return None
             return ch
@@ -51,6 +58,7 @@ KEY_BINDINGS: dict[str, Command] = {
     "r": Command.RESTART,
     "q": Command.QUIT,
     "\x1b": Command.QUIT,
+    "\x03": Command.QUIT,  # Ctrl+C arrives as a character in raw mode, not as KeyboardInterrupt
 }
 
 def read_command() -> Command | None:

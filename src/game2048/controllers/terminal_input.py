@@ -33,10 +33,11 @@ else:                                   # Mac / Linux
                 if not select.select([fd], [], [], 0.05)[0]:
                     return ch
                 ch2 = _read_byte(fd)
+                if ch2 not in ("[", "O"):
+                    # Alt+key sends only ESC + key: reading a third byte would hang.
+                    return None
                 ch3 = _read_byte(fd)
-                if ch2 in ("[", "O"):
-                    return {"A": "up", "B": "down", "C": "right", "D": "left"}.get(ch3)
-                return None
+                return {"A": "up", "B": "down", "C": "right", "D": "left"}.get(ch3)
             return ch
         finally:
             termios.tcsetattr(fd, termios.TCSADRAIN, old_settings)   # always restore the terminal

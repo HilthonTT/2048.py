@@ -1,0 +1,478 @@
+/* 2048 web view. Layout and colours follow Gabriele Cirulli's original design.
+   Board size is flexible: --n (cells per side) is set from JavaScript. */
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  background: #faf8ef;
+  color: #776e65;
+  font-family: "Clear Sans", "Helvetica Neue", Arial, sans-serif;
+  font-size: 18px;
+}
+
+body {
+  margin: 80px 0;
+}
+
+a {
+  color: #776e65;
+  font-weight: bold;
+  text-decoration: underline;
+}
+strong.important {
+  text-transform: uppercase;
+}
+hr {
+  border: none;
+  border-bottom: 1px solid #d8d4d0;
+  margin: 30px 0;
+}
+
+.container {
+  width: 500px;
+  margin: 0 auto;
+}
+
+/* ---------------------------------------------------------------- heading */
+
+.heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+h1.title {
+  font-size: 80px;
+  font-weight: bold;
+  margin: 0;
+}
+
+.scores-container {
+  display: flex;
+  gap: 5px;
+}
+
+.score-container,
+.best-container {
+  position: relative;
+  min-width: 80px;
+  padding: 15px 25px 0;
+  height: 55px;
+  background: #bbada0;
+  border-radius: 3px;
+  color: white;
+  font-size: 25px;
+  font-weight: bold;
+  line-height: 47px;
+  text-align: center;
+}
+
+.score-container::after,
+.best-container::after {
+  position: absolute;
+  top: 10px;
+  left: 0;
+  width: 100%;
+  color: #eee4da;
+  font-size: 13px;
+  line-height: 13px;
+  text-transform: uppercase;
+}
+.score-container::after {
+  content: "Score";
+}
+.best-container::after {
+  content: "Best";
+}
+
+.score-addition {
+  position: absolute;
+  right: 30px;
+  color: rgba(119, 110, 101, 0.9);
+  font-size: 25px;
+  line-height: 25px;
+  font-weight: bold;
+  z-index: 100;
+  animation: move-up 600ms ease-in both;
+}
+
+@keyframes move-up {
+  0% {
+    top: 25px;
+    opacity: 1;
+  }
+  100% {
+    top: -50px;
+    opacity: 0;
+  }
+}
+
+.above-game {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin: 10px 0 25px;
+}
+
+.game-intro {
+  margin: 0;
+  line-height: 42px;
+}
+
+button {
+  font: inherit;
+  display: inline-block;
+  height: 40px;
+  padding: 0 20px;
+  border: none;
+  border-radius: 3px;
+  background: #8f7a66;
+  color: #f9f6f2;
+  font-weight: bold;
+  line-height: 40px;
+  cursor: pointer;
+}
+button:hover {
+  background: #9f8b77;
+}
+button:focus-visible {
+  outline: 3px solid #f59563;
+  outline-offset: 2px;
+}
+
+/* ---------------------------------------------------------------- board */
+
+.game-container {
+  --n: 4;
+  --board: 500px;
+  --gap: 15px;
+  --cell: calc((var(--board) - (var(--n) + 1) * var(--gap)) / var(--n));
+  --step: calc(var(--cell) + var(--gap));
+
+  position: relative;
+  width: var(--board);
+  height: var(--board);
+  background: #bbada0;
+  border-radius: 6px;
+  touch-action: none; /* swipes move tiles instead of scrolling the page */
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.grid-container,
+.tile-container {
+  position: absolute;
+  top: var(--gap);
+  left: var(--gap);
+}
+
+.grid-container {
+  z-index: 1;
+  display: grid;
+  grid-template-columns: repeat(var(--n), var(--cell));
+  grid-auto-rows: var(--cell);
+  gap: var(--gap);
+}
+
+.grid-cell {
+  border-radius: 3px;
+  background: rgba(238, 228, 218, 0.35);
+}
+
+.tile-container {
+  z-index: 2;
+}
+
+.tile {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: var(--cell);
+  height: var(--cell);
+  transform: translate(
+    calc(var(--col) * var(--step)),
+    calc(var(--row) * var(--step))
+  );
+  transition: transform 100ms ease-in-out;
+}
+
+.tile-inner {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 100%;
+  border-radius: 3px;
+  background: #eee4da;
+  font-weight: bold;
+  font-size: calc(var(--cell) * 0.52);
+  z-index: 10;
+}
+
+.tile-digits-3 .tile-inner {
+  font-size: calc(var(--cell) * 0.42);
+}
+.tile-digits-4 .tile-inner {
+  font-size: calc(var(--cell) * 0.33);
+}
+.tile-digits-5 .tile-inner {
+  font-size: calc(var(--cell) * 0.27);
+}
+
+.tile-2 .tile-inner {
+  background: #eee4da;
+  box-shadow:
+    0 0 30px 10px rgba(243, 215, 116, 0),
+    inset 0 0 0 1px rgba(255, 255, 255, 0);
+}
+.tile-4 .tile-inner {
+  background: #ede0c8;
+}
+.tile-8 .tile-inner {
+  background: #f2b179;
+  color: #f9f6f2;
+}
+.tile-16 .tile-inner {
+  background: #f59563;
+  color: #f9f6f2;
+}
+.tile-32 .tile-inner {
+  background: #f67c5f;
+  color: #f9f6f2;
+}
+.tile-64 .tile-inner {
+  background: #f65e3b;
+  color: #f9f6f2;
+}
+.tile-128 .tile-inner {
+  background: #edcf72;
+  color: #f9f6f2;
+  box-shadow:
+    0 0 30px 10px rgba(243, 215, 116, 0.24),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.14);
+}
+.tile-256 .tile-inner {
+  background: #edcc61;
+  color: #f9f6f2;
+  box-shadow:
+    0 0 30px 10px rgba(243, 215, 116, 0.32),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.19);
+}
+.tile-512 .tile-inner {
+  background: #edc850;
+  color: #f9f6f2;
+  box-shadow:
+    0 0 30px 10px rgba(243, 215, 116, 0.4),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.24);
+}
+.tile-1024 .tile-inner {
+  background: #edc53f;
+  color: #f9f6f2;
+  box-shadow:
+    0 0 30px 10px rgba(243, 215, 116, 0.48),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.29);
+}
+.tile-2048 .tile-inner {
+  background: #edc22e;
+  color: #f9f6f2;
+  box-shadow:
+    0 0 30px 10px rgba(243, 215, 116, 0.56),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.33);
+}
+.tile-super .tile-inner {
+  background: #3c3a32;
+  color: #f9f6f2;
+}
+
+/* New tiles grow in after the slide; merged tiles "pop". */
+.tile-new .tile-inner {
+  animation: appear 200ms ease 100ms backwards;
+}
+.tile-merged {
+  z-index: 20;
+}
+.tile-merged .tile-inner {
+  animation: pop 200ms ease 100ms backwards;
+}
+
+@keyframes appear {
+  0% {
+    opacity: 0;
+    transform: scale(0);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes pop {
+  0% {
+    transform: scale(0);
+  }
+  50% {
+    transform: scale(1.2);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+/* ---------------------------------------------------------------- overlays */
+
+.game-message {
+  position: absolute;
+  inset: 0;
+  z-index: 100;
+  display: none;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  border-radius: 6px;
+  background: rgba(238, 228, 218, 0.73);
+  text-align: center;
+  animation: fade-in 800ms ease 1000ms backwards;
+}
+
+.game-message p {
+  margin: 0 0 30px;
+  font-size: 60px;
+  font-weight: bold;
+  line-height: 60px;
+}
+.game-message .lower {
+  display: flex;
+  gap: 9px;
+}
+.game-message .keep-playing-button {
+  display: none;
+}
+
+.game-message.game-won {
+  display: flex;
+  background: rgba(237, 194, 46, 0.5);
+  color: #f9f6f2;
+}
+.game-message.game-won .keep-playing-button {
+  display: inline-block;
+}
+.game-message.game-over {
+  display: flex;
+}
+
+@keyframes fade-in {
+  0% {
+    opacity: 0;
+  }
+  100% {
+    opacity: 1;
+  }
+}
+
+.loading {
+  position: absolute;
+  inset: 0;
+  z-index: 200;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  padding: 20px;
+  border-radius: 6px;
+  background: rgba(238, 228, 218, 0.85);
+  font-weight: bold;
+  text-align: center;
+}
+
+.loading.failed .spinner {
+  display: none;
+}
+
+.spinner {
+  width: 40px;
+  height: 40px;
+  border: 5px solid #bbada0;
+  border-top-color: #8f7a66;
+  border-radius: 50%;
+  animation: spin 900ms linear infinite;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* ---------------------------------------------------------------- text */
+
+.game-explanation {
+  margin-top: 50px;
+  line-height: 1.65;
+}
+.credits {
+  font-size: 15px;
+  line-height: 1.65;
+}
+
+/* ---------------------------------------------------------------- phones */
+
+@media screen and (max-width: 520px) {
+  body {
+    margin: 20px 0;
+    padding: 0 20px;
+    font-size: 15px;
+  }
+  .container {
+    width: 280px;
+  }
+  h1.title {
+    font-size: 27px;
+  }
+  .score-container,
+  .best-container {
+    min-width: 62px;
+    padding: 15px 8px 0;
+    font-size: 17px;
+    height: 45px;
+    line-height: 37px;
+  }
+  .score-container::after,
+  .best-container::after {
+    font-size: 10px;
+    top: 8px;
+  }
+  .score-addition {
+    right: 10px;
+    font-size: 15px;
+  }
+  .above-game {
+    margin-top: 15px;
+  }
+  .game-intro {
+    width: 55%;
+    line-height: 1.65;
+  }
+  .restart-button {
+    padding: 0 10px;
+    font-size: 15px;
+  }
+  .game-container {
+    --board: 280px;
+    --gap: 10px;
+    margin-top: 17px;
+  }
+  .game-message p {
+    font-size: 30px;
+    line-height: 30px;
+    margin-bottom: 20px;
+  }
+  .game-explanation {
+    margin-top: 30px;
+  }
+}

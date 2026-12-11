@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>2048</title>
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no"
+    />
+    <meta
+      name="description"
+      content="2048 in the browser. The game engine is written in Python and runs with Pyodide."
+    />
+    <meta name="theme-color" content="#faf8ef" />
+    <link rel="icon" href="favicon.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="style.css" />
+    <script type="module" src="js/main.js"></script>
+  </head>
+  <body>
+    <div class="container">
+      <header class="heading">
+        <h1 class="title">2048</h1>
+        <div class="scores-container">
+          <div class="score-container" aria-label="Score">0</div>
+          <div class="best-container" aria-label="Best score">0</div>
+        </div>
+      </header>
+
+      <div class="above-game">
+        <p class="game-intro">Join the tiles, get to <strong>2048!</strong></p>
+        <button class="restart-button" type="button">New Game</button>
+      </div>
+
+      <div class="game-container">
+        <div class="game-message" role="alert">
+          <p></p>
+          <div class="lower">
+            <button class="keep-playing-button" type="button">
+              Keep going
+            </button>
+            <button class="retry-button" type="button">Try again</button>
+          </div>
+        </div>
+
+        <div class="grid-container"></div>
+        <div class="tile-container"></div>
+
+        <div class="loading">
+          <div class="spinner"></div>
+          <span>Starting the Python engine&hellip;</span>
+        </div>
+      </div>
+
+      <p class="game-explanation">
+        <strong class="important">How to play:</strong>
+        Use your <strong>arrow keys</strong> (or WASD) to move the tiles, or
+        swipe on a touch screen. When two tiles with the same number touch, they
+        <strong>merge into one!</strong>
+      </p>
+      <hr />
+      <p class="credits">
+        The game engine is written in Python and runs in your browser with
+        <a href="https://pyodide.org" target="_blank" rel="noopener">Pyodide</a
+        >. Bigger board? Try <a href="?size=5">5&times;5</a> or
+        <a href="?size=6">6&times;6</a>.
+        <br />
+        Based on
+        <a
+          href="https://github.com/gabrielecirulli/2048"
+          target="_blank"
+          rel="noopener"
+          >2048</a
+        >
+        by Gabriele Cirulli (MIT licence), which is based on 1024 by Veewo
+        Studio and inspired by Threes.
+      </p>
+    </div>
+  </body>
+</html>

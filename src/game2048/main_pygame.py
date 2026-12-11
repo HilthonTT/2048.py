@@ -6,7 +6,7 @@ import pygame
 
 from game2048.controllers.game_controller import Command, GameController
 from game2048.model import Game2048
-from game2048.session import save_session, start_or_resume
+from game2048.session import AutoSave, save_session, start_or_resume
 from game2048.storage import load_best_score
 from game2048.views.pygame_view import PygameView
 from game2048.views.sound_view import MusicPlayer, PygamePlayer, SoundView
@@ -20,6 +20,10 @@ KEY_BINDINGS = {
     pygame.K_s: Command.DOWN,
     pygame.K_a: Command.LEFT,
     pygame.K_d: Command.RIGHT,
+    pygame.K_k: Command.UP,
+    pygame.K_j: Command.DOWN,
+    pygame.K_h: Command.LEFT,
+    pygame.K_l: Command.RIGHT,
     pygame.K_r: Command.RESTART,
     pygame.K_u: Command.UNDO,
     pygame.K_z: Command.UNDO,
@@ -81,7 +85,7 @@ def main(
     pygame.init()
     pygame.display.set_caption(str(target))
 
-    model = Game2048(size=size, target=target, best_score=load_best_score() if save else 0)
+    model = Game2048(size=size, target=target, best_score=load_best_score(size) if save else 0)
     tile_size = 100 if size <= 5 else max(56, 500 // size)  # keep big boards on screen
     view = PygameView(pygame.Surface((1, 1)), tile_size=tile_size)
     view.screen = pygame.display.set_mode(view.window_size(size))
@@ -95,6 +99,7 @@ def main(
     controller = GameController(model)
     if save:
         start_or_resume(model, controller)
+        model.attach(AutoSave(model))
     else:
         controller.start()
     mapper = InputMapper()

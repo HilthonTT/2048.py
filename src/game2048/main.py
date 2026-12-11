@@ -8,7 +8,7 @@ from collections.abc import Sequence
 
 from game2048.controllers.game_controller import GameController
 from game2048.model.game import Game2048
-from game2048.session import save_session, start_or_resume
+from game2048.session import AutoSave, save_session, start_or_resume
 from game2048.storage import load_best_score
 from game2048.views.terminal_view import TerminalView
 
@@ -32,12 +32,13 @@ def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
 def run_terminal(size: int = 4, target: int = 2048, colour: bool = True) -> None:
     from game2048.controllers.terminal_input import read_command
 
-    model = Game2048(size=size, target=target, best_score=load_best_score())
+    model = Game2048(size=size, target=target, best_score=load_best_score(size))
     view = TerminalView(colour=colour)
     model.attach(view)
     controller = GameController(model)
 
     start_or_resume(model, controller)
+    model.attach(AutoSave(model))
     try:
         while controller.running:
             controller.handle(read_command())

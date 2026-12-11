@@ -1,7 +1,11 @@
 """Keeps the best score and the unfinished game between sessions in a small JSON file.
 
-The file looks like {"best_score": 2048, "games": {"4x4": {"board": [...], "score": 512}}}:
-one saved game per board size, like the web version.
+The file looks like
+{"best_scores": {"4x4": 2048}, "games": {"4x4": {"board": [...], "score": 512}}}:
+one best score and one saved game per board size, like the web version.
+
+Older versions kept a single "best_score" for every size. It is read as the best
+score of the default 4x4 board, and moved there the next time the file is saved.
 """
 
 from __future__ import annotations
@@ -9,6 +13,7 @@ from __future__ import annotations
 import contextlib
 import json
 import os
+import tempfile
 from collections.abc import Sequence
 from pathlib import Path
 from typing import Any, TypeGuard
@@ -32,29 +37,54 @@ def _read(path: Path) -> dict[str, Any]:
 
 
 def _write(path: Path, data: dict[str, Any]) -> None:
+    """Write to a temporary file, then swap it in: a crash mid-write never damages the old file."""
     # Not being able to save must never crash the game.
     with contextlib.suppress(OSError):
-        path.write_text(json.dumps(data), encoding="utf-8")
-
-
-def load_best_score(path: Path | None = None) -> int:
-    try:
-        return max(0, int(_read(path or default_path()).get("best_score", 0)))
-    except (ValueError, TypeError):
-        return 0
-
-
-def save_best_score(score: int, path: Path | None = None) -> None:
-    path = path or default_path()
-    if score <= load_best_score(path):
-        return
-    data = _read(path)
-    data["best_score"] = score
-    _write(path, data)
+        fd, temp = tempfile.mkstemp(dir=path.parent, prefix=f".{path.name}.", suffix=".tmp")
+        try:
+            with os.fdopen(fd, "w", encoding="utf-8") as file:
+                json.dump(data, file)
+            os.replace(temp, path)
+        except OSError:
+            with contextlib.suppress(OSError):
+                os.unlink(temp)
+            raise
 
 
 def _key(size: int) -> str:
     return f"{size}x{size}"
+
+
+_LEGACY_SIZE = 4  # the old single "best_score" belonged to the default board
+
+
+def _score(value: Any) -> int:
+    return value if isinstance(value, int) and not isinstance(value, bool) and value > 0 else 0
+
+
+def _best_scores(data: dict[str, Any]) -> dict[str, Any]:
+    """The per-size best scores in ``data``, with an old single best score moved into them."""
+    scores = data.get("best_scores")
+    if not isinstance(scores, dict):
+        scores = data["best_scores"] = {}
+    if "best_score" in data:
+        legacy = _score(data.pop("best_score"))
+        key = _key(_LEGACY_SIZE)
+        scores[key] = max(_score(scores.get(key)), legacy)
+    return scores
+
+
+def load_best_score(size: int, path: Path | None = None) -> int:
+    return _score(_best_scores(_read(path or default_path())).get(_key(size)))
+
+
+def save_best_score(score: int, size: int, path: Path | None = None) -> None:
+    path = path or default_path()
+    data = _read(path)
+    scores = _best_scores(data)
+    if score > _score(scores.get(_key(size))):
+        scores[_key(size)] = score
+        _write(path, data)
 
 
 def _valid_board(board: Any, size: int) -> TypeGuard[list[list[int]]]:

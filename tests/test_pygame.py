@@ -31,6 +31,15 @@ def test_swipe_to_command():
     assert mapper.to_command(pygame.event.Event(pygame.MOUSEBUTTONUP, button=1, pos=(105, 100))) is None
 
 
+@pytest.mark.parametrize(
+    ("key", "command"),
+    [("K_h", Command.LEFT), ("K_j", Command.DOWN), ("K_k", Command.UP), ("K_l", Command.RIGHT)],
+)
+def test_vim_keys_move(key, command):
+    event = pygame.event.Event(pygame.KEYDOWN, key=getattr(pygame, key))
+    assert main_pygame.InputMapper().to_command(event) is command
+
+
 def test_restart_cancels_running_animation(screen):
     view = PygameView(screen)
     game = Game2048(rng=random.Random(0))

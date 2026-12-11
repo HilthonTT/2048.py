@@ -48,7 +48,7 @@ For example, `python -m game2048 --gui --size 5 --target 4096`.
 
 | Action      | Keys                                                |
 |-------------|-----------------------------------------------------|
-| Move        | Arrows, WASD, HJKL (terminal), drag or swipe        |
+| Move        | Arrows, WASD, HJKL (terminal and window), drag or swipe |
 | Undo        | U or Z (Backspace in the window)                    |
 | Restart     | R                                                   |
 | Music on/off| M (window and web)                                  |
@@ -57,15 +57,17 @@ For example, `python -m game2048 --gui --size 5 --target 4096`.
 | Quit        | Q or Esc                                            |
 
 Your best score and your unfinished game are saved in `~/.game2048.json` (set
-`GAME2048_DATA` to use another file): quit in the middle of a game and it picks
-up where you left off next time, with one saved game per board size. The web
-version keeps both in the browser.
+`GAME2048_DATA` to use another file) after every move: quit in the middle of a
+game, or close the window, and it picks up where you left off next time. Each
+board size has its own best score and its own saved game. The web version keeps
+both in the browser.
 
 ## The web version
 
 The page in `web/` loads [Pyodide](https://pyodide.org) and runs the
 `game2048` package in the browser. JavaScript only draws the board and reads
-input. Add `?size=5` to the URL for a bigger board.
+input. Add `?size=5` to the URL for another board size (2 to 8), and
+`?target=4096` for another winning tile, for example `?size=5&target=4096`.
 
 The first visit downloads Python (a few megabytes). A service worker
 (`web/sw.js`) then caches the site and Python, so later visits start in about

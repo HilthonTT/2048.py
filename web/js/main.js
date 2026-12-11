@@ -6,7 +6,9 @@ import { GameStorage } from "./storage.js";
 const PYODIDE_URL = "https://cdn.jsdelivr.net/npm/pyodide@314.0.8/pyodide.mjs";
 const ENGINE_URL = "engine.zip";
 
+const params = new URLSearchParams(location.search);
 const size = boardSizeFromUrl();
+const target = targetFromUrl();
 const storage = new GameStorage(size);
 const view = new HtmlView(document, size);
 const sound = new SoundView();
@@ -16,6 +18,7 @@ let game = null; // the Python WebGame object, once loaded
 let waitingForKeepGoing = false; // the "You win!" message is showing
 
 view.setBest(storage.best);
+document.querySelector(".game-intro strong").textContent = `${target}!`;
 
 const musicButton = document.querySelector(".music-button");
 const effectsButton = document.querySelector(".sound-button");
@@ -75,7 +78,7 @@ async function start() {
     pyodide.unpackArchive(await response.arrayBuffer(), "zip");
 
     const bridge = pyodide.pyimport("web_bridge");
-    game = bridge.WebGame(onEngineEvent, size);
+    game = bridge.WebGame(onEngineEvent, size, target);
     resumeOrStartGame();
     loading.remove();
     registerServiceWorker(); // after start-up, so it doesn't compete for bandwidth
@@ -169,10 +172,19 @@ function showToggle(button, on, what) {
   button.title = `${what} ${on ? "on" : "off"} (${button === musicButton ? "M" : "N"})`;
 }
 
+// The same limits as the command line: 2 to 8.
 function boardSizeFromUrl() {
-  const requested = Number.parseInt(
-    new URLSearchParams(location.search).get("size"),
-    10,
-  );
-  return Number.isInteger(requested) ? Math.min(Math.max(requested, 3), 8) : 4;
+  const requested = Number.parseInt(params.get("size"), 10);
+  return Number.isInteger(requested) ? Math.min(Math.max(requested, 2), 8) : 4;
+}
+
+// The tile needed to win: a power of two of at least 4, as with --target.
+function targetFromUrl() {
+  const requested = Number.parseInt(params.get("target"), 10);
+  const valid =
+    Number.isSafeInteger(requested) &&
+    requested >= 4 &&
+    (requested & (requested - 1)) === 0 &&
+    requested <= 2 ** 30;
+  return valid ? requested : 2048;
 }

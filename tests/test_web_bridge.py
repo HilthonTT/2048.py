@@ -50,3 +50,11 @@ def test_load_rejects_wrong_size(sent):
     game = WebGame(sent.append)
     with pytest.raises(ValueError):
         game.load(json.dumps({"board": [[2, 4], [8, 16]], "score": 12}))
+
+
+def test_size_and_target_from_the_page(sent):
+    game = WebGame(sent.append, 2, 4096)
+    game.start()
+    state = json.loads(sent[-1])["state"]
+    assert len(state["board"]) == 2
+    assert state["target"] == 4096

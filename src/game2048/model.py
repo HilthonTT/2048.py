@@ -38,7 +38,6 @@ def slide_line(values: Sequence[int]) -> tuple[list[int], list[tuple[int, int, b
     points = 0
     target = 0
     i = 0
-
     while i < len(tiles):
         source, value = tiles[i]
         if i + 1 < len(tiles) and tiles[i + 1][1] == value:

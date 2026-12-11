@@ -1,5 +1,4 @@
-from game2048.events import Direction, GameState
-from game2048.model import Game2048
+from game2048.model import Direction, Game2048, GameState
 
 __all__ = ["Direction", "Game2048", "GameState"]
 

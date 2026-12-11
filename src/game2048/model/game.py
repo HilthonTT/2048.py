@@ -3,7 +3,7 @@ from __future__ import annotations
 import random
 from collections.abc import Sequence
 
-from game2048.events import (
+from game2048.model.events import (
     Board,
     BoardMoved,
     Direction,
@@ -19,7 +19,7 @@ from game2048.events import (
     TileMove,
     TileSpawned,
 )
-from game2048.observer import Subject
+from game2048.model.observer import Subject
 
 def slide_line(values: Sequence[int]) -> tuple[list[int], list[tuple[int, int, bool]], int]:
     """Slide one line of tiles towards index 0 and merge equal neighbours.

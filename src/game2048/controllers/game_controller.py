@@ -2,8 +2,8 @@ from __future__ import annotations
 
 from enum import Enum, auto
 
-from game2048.events import Direction
-from game2048.model import Game2048
+from game2048.model.events import Direction
+from game2048.model.game import Game2048
 
 class Command(Enum):
     UP = auto()

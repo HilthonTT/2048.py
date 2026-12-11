@@ -2,9 +2,9 @@
 
 from __future__ import annotations
 
-from game2048.controllers.base import GameController
+from game2048.controllers.game_controller import GameController
 from game2048.controllers.terminal_input import read_command
-from game2048.model import Game2048
+from game2048.model.game import Game2048
 from game2048.views.terminal_view import TerminalView
 
 

@@ -3,7 +3,7 @@ from __future__ import annotations
 import os
 import sys
 
-from game2048.controllers.base import Command
+from game2048.controllers.game_controller import Command
 
 if os.name == "nt":                     # Windows
     import msvcrt

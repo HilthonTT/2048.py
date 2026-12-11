@@ -4,7 +4,7 @@ import os
 import sys
 from typing import TextIO
 
-from game2048.events import GameEvent, GameState, InvalidMove, StateChanged
+from game2048.model.events import GameEvent, GameState, InvalidMove, StateChanged
 
 RESET = "\033[0m"
 CLEAR = "\033[H\033[2J"
